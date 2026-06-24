@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MilliFlex — Bio-Inspired Track Drive Robot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+
+:root{
+  --black:#0B0B0B;
+  --white:#F5F4F0;
+  --offwhite:#EDECE8;
+  --red:#D63A2A;
+  --mid:#888;
+  --border:#D8D7D2;
+}
+
+body{
+  background:var(--white);
+  color:var(--black);
+  font-family:'Inter',sans-serif;
+  font-weight:400;
+  overflow-x:hidden;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;
+  height:56px;
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:0.06em;
+  color:var(--black);
+  text-decoration:none;
+}
+.nav-logo em{color:var(--red);font-style:normal;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--mid);text-decoration:none;font-weight:500;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--black);}
+.nav-cta{
+  font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;
+  font-weight:600;color:var(--white);background:var(--black);
+  padding:0.5rem 1.2rem;border-radius:2px;text-decoration:none;
+  transition:background .2s;
+}
+.nav-cta:hover{background:var(--red);}
+
+/* ── HERO ── */
+.hero{
+  padding-top:56px;
+  min-height:100svh;
+  display:grid;
+  grid-template-rows:1fr auto;
+  border-bottom:1px solid var(--border);
+  position:relative;
+  overflow:hidden;
+}
+.hero-inner{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:3rem 2.5rem 2rem;
+}
+.hero-eyebrow{
+  font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--mid);font-weight:500;margin-bottom:1.2rem;
+  opacity:0;animation:up .7s .2s forwards;
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,16vw,14rem);
+  line-height:.92;
+  letter-spacing:-0.01em;
+  color:var(--black);
+  opacity:0;animation:up .7s .35s forwards;
+}
+.hero-title .red{color:var(--red);}
+.hero-meta{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:2rem;margin-top:2rem;flex-wrap:wrap;
+  opacity:0;animation:up .7s .5s forwards;
+}
+.hero-desc{
+  max-width:420px;
+  font-size:0.9rem;line-height:1.7;color:#555;font-weight:400;
+}
+.hero-stats{
+  display:flex;gap:2.5rem;flex-shrink:0;
+}
+.hero-stat{}
+.hero-stat .n{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.8rem;letter-spacing:0.02em;line-height:1;
+}
+.hero-stat .l{
+  font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--mid);
+}
+
+/* ── TICKER ── */
+.ticker{
+  overflow:hidden;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:var(--black);
+  padding:0.75rem 0;
+  white-space:nowrap;
+}
+.ticker-inner{
+  display:inline-flex;gap:0;
+  animation:tick 22s linear infinite;
+}
+.ticker-track{display:flex;align-items:center;gap:0;}
+.ticker span{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;letter-spacing:0.15em;
+  color:var(--white);padding:0 2rem;
+}
+.ticker .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);flex-shrink:0;
+}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── SECTION SHELL ── */
+.s{
+  padding:6rem 2.5rem;
+  border-bottom:1px solid var(--border);
+}
+.s-label{
+  font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--mid);font-weight:500;margin-bottom:1.5rem;
+}
+.s-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.5rem,6vw,5rem);
+  line-height:.95;letter-spacing:-0.01em;
+  margin-bottom:2rem;
+}
+.s-title em{font-style:normal;color:var(--red);}
+.s-body{
+  font-size:0.92rem;line-height:1.8;color:#555;max-width:580px;
+}
+
+/* ── SPLIT LAYOUT ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border);}
+.split-cell{padding:5rem 2.5rem;border-right:1px solid var(--border);}
+.split-cell:last-child{border-right:none;}
+
+/* ── PROBLEM CARDS ── */
+.problems{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-left:1px solid var(--border);
+  margin-top:3.5rem;
+}
+.prob{
+  padding:2rem;
+  border-right:1px solid var(--border);
+  border-top:1px solid var(--border);
+}
+.prob-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.5rem;color:var(--red);line-height:1;margin-bottom:1rem;
+}
+.prob h3{font-size:0.88rem;font-weight:600;margin-bottom:0.5rem;letter-spacing:0.02em;}
+.prob p{font-size:0.82rem;color:#666;line-height:1.65;}
+
+/* ── ARCH FLOW ── */
+.arch{
+  display:flex;align-items:stretch;
+  border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;margin-top:3rem;
+}
+.arch-node{
+  flex:1;padding:1.5rem 1rem;text-align:center;
+  border-right:1px solid var(--border);
+  background:var(--white);
+}
+.arch-node:last-child{border-right:none;}
+.arch-node:hover{background:var(--offwhite);}
+.arch-node .tag{
+  font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--red);font-weight:600;margin-bottom:0.4rem;
+}
+.arch-node .name{font-size:0.85rem;font-weight:600;}
+.arch-arrow-cell{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 0.3rem;color:var(--border);font-size:1.2rem;
+  background:var(--offwhite);
+  border-right:1px solid var(--border);
+}
+
+/* ── COMPONENTS ── */
+.comp-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;margin-top:2.5rem;
+}
+.comp{
+  padding:1.4rem 1.2rem;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  font-size:0.82rem;font-weight:500;
+  display:flex;align-items:center;gap:0.7rem;
+}
+.comp:nth-child(4n){border-right:none;}
+.comp:nth-last-child(-n+4){border-bottom:none;}
+.comp .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);flex-shrink:0;
+}
+
+/* ── TEST TABLE ── */
+.test-table{
+  width:100%;border-collapse:collapse;margin-top:3rem;
+  font-size:0.85rem;
+}
+.test-table th{
+  font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--mid);padding:.8rem 1rem;
+  border-bottom:1px solid var(--border);
+  text-align:left;font-weight:500;
+}
+.test-table td{
+  padding:1rem;border-bottom:1px solid var(--border);
+}
+.test-table tr:last-child td{border-bottom:none;}
+.pill{
+  display:inline-block;padding:.18rem .65rem;border-radius:2px;
+  font-size:0.72rem;font-weight:600;letter-spacing:.04em;
+}
+.pill.f{background:#FEE2E2;color:#B91C1C;}
+.pill.p{background:#FEF3C7;color:#92400E;}
+.pill.s{background:#D1FAE5;color:#065F46;}
+
+/* ── SWOT ── */
+.swot{
+  display:grid;grid-template-columns:1fr 1fr;
+  border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;margin-top:3rem;
+}
+.sw-cell{
+  padding:2.5rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.sw-cell:nth-child(2n){border-right:none;}
+.sw-cell:nth-child(3),.sw-cell:nth-child(4){border-bottom:none;}
+.sw-cell h3{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:.05em;margin-bottom:1.2rem;
+}
+.sw-s h3{color:#065F46;}
+.sw-w h3{color:#B91C1C;}
+.sw-o h3{color:#92400E;}
+.sw-t h3{color:#6D28D9;}
+.sw-cell ul{list-style:none;display:flex;flex-direction:column;gap:.55rem;}
+.sw-cell li{font-size:.83rem;color:#555;padding-left:1rem;position:relative;}
+.sw-cell li::before{content:'—';position:absolute;left:0;color:var(--border);}
+
+/* ── TEAM ── */
+.team-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;margin-top:3rem;
+}
+.member{
+  padding:2rem 1.4rem;border-right:1px solid var(--border);
+  text-align:center;
+}
+.member:last-child{border-right:none;}
+.av{
+  width:52px;height:52px;border-radius:50%;
+  border:1.5px solid var(--black);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1rem;
+  font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--black);
+}
+.member .role{
+  font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--red);font-weight:600;margin-bottom:.3rem;
+}
+.member h3{font-size:.9rem;font-weight:600;margin-bottom:.4rem;}
+.member p{font-size:.75rem;color:#666;line-height:1.55;}
+
+.mentor-box{
+  margin-top:2rem;padding:2rem 2.5rem;
+  border:1px solid var(--border);border-radius:4px;
+  background:var(--offwhite);
+  display:flex;gap:2rem;align-items:flex-start;
+}
+.mentor-box .tag{
+  font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--mid);font-weight:600;white-space:nowrap;padding-top:.15rem;
+}
+.mentor-box p{font-size:.85rem;line-height:1.75;color:#555;}
+.mentor-box strong{color:var(--black);}
+
+/* ── FUTURE ── */
+.future-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;margin-top:3rem;
+}
+.f-item{
+  padding:2rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.f-item:nth-child(3n){border-right:none;}
+.f-item:nth-child(4),.f-item:nth-child(5),.f-item:nth-child(6){border-bottom:none;}
+.f-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:3rem;color:var(--border);line-height:1;margin-bottom:.8rem;
+}
+.f-item h4{font-size:.88rem;font-weight:600;margin-bottom:.4rem;}
+.f-item p{font-size:.8rem;color:#666;line-height:1.6;}
+
+/* ── CLOSING MARQUEE ── */
+.marquee-big{
+  overflow:hidden;
+  padding:4rem 0;
+  border-bottom:1px solid var(--border);
+  background:var(--offwhite);
+}
+.marquee-big-inner{
+  display:inline-flex;
+  animation:tick 30s linear infinite;
+  white-space:nowrap;
+}
+.marquee-big span{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4rem,10vw,8rem);
+  letter-spacing:-.01em;
+  color:var(--black);
+  padding:0 1.5rem;
+  opacity:.12;
+}
+.marquee-big span.hi{opacity:1;color:var(--red);}
+
+/* ── FOOTER ── */
+footer{
+  padding:3rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.f-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:.04em;
+}
+.f-logo em{font-style:normal;color:var(--red);}
+.f-links{display:flex;flex-direction:column;gap:.3rem;text-align:right;}
+.f-links a{
+  font-size:.78rem;color:var(--mid);text-decoration:none;
+  transition:color .2s;
+}
+.f-links a:hover{color:var(--black);}
+.f-copy{
+  width:100%;
+  font-size:.68rem;color:var(--border);letter-spacing:.08em;text-transform:uppercase;
+  border-top:1px solid var(--border);padding-top:1.5rem;margin-top:1rem;
+}
+
+/* ── REVEAL ── */
+.r{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease;}
+.r.on{opacity:1;transform:none;}
+
+/* ── KEYFRAMES ── */
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ── ROBOT SVG BIG ── */
+.robot-hero{
+  width:min(500px,90vw);
+  margin:3rem auto 0;
+  display:block;
+  opacity:0;animation:up .7s .65s forwards;
+}
+.seg-anim{animation:segW 2s ease-in-out infinite;}
+.seg-anim:nth-child(1){animation-delay:0s}
+.seg-anim:nth-child(2){animation-delay:.15s}
+.seg-anim:nth-child(3){animation-delay:.3s}
+.seg-anim:nth-child(4){animation-delay:.45s}
+.seg-anim:nth-child(5){animation-delay:.6s}
+.seg-anim:nth-child(6){animation-delay:.75s}
+.seg-anim:nth-child(7){animation-delay:.9s}
+.seg-anim:nth-child(8){animation-delay:1.05s}
+@keyframes segW{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+.leg-anim{animation:legA 2s ease-in-out infinite;}
+.leg-anim.alt{animation-delay:1s;}
+@keyframes legA{0%,100%{transform:rotate(0deg)}50%{transform:rotate(14deg)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .problems{grid-template-columns:1fr 1fr;}
+  .comp-grid{grid-template-columns:1fr 1fr;}
+  .comp:nth-child(2n){border-right:none;}
+  .comp:nth-child(4n){border-right:1px solid var(--border);}
+  .team-grid{grid-template-columns:repeat(3,1fr);}
+  .member:nth-child(3){border-right:none;}
+  .future-grid{grid-template-columns:1fr 1fr;}
+  .f-item:nth-child(2n){border-right:none;}
+  .f-item:nth-child(3n){border-right:1px solid var(--border);}
+  .f-item:nth-child(5){border-bottom:none;}
+  .f-item:nth-child(6){border-right:none;border-bottom:none;}
+  .split{grid-template-columns:1fr;}
+  .split-cell{border-right:none;}
+  .arch{flex-wrap:wrap;}
+}
+@media(max-width:600px){
+  nav{padding:0 1.2rem;}
+  .nav-links{display:none;}
+  .hero-inner{padding:2rem 1.2rem 1.5rem;}
+  .s{padding:4rem 1.2rem;}
+  .problems{grid-template-columns:1fr;}
+  .team-grid{grid-template-columns:1fr 1fr;}
+  .member:nth-child(3){border-right:1px solid var(--border);}
+  .member:nth-child(2n){border-right:none;}
+  .swot{grid-template-columns:1fr;}
+  .sw-cell:nth-child(2n){border-right:none;}
+  .sw-cell:nth-child(2){border-bottom:1px solid var(--border);}
+  .sw-cell:nth-child(3){border-bottom:1px solid var(--border);}
+  .future-grid{grid-template-columns:1fr;}
+  .f-item:nth-child(n){border-right:none;}
+  .f-item:nth-child(6){border-bottom:none;}
+  footer{flex-direction:column;align-items:flex-start;}
+  .f-links{text-align:left;}
+  .comp-grid{grid-template-columns:1fr 1fr;}
+  .mentor-box{flex-direction:column;gap:.8rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Milli<em>Flex</em></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#system">System</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#future">Future</a></li>
+  </ul>
+  <a href="https://github.com/BloodyPotato" class="nav-cta" target="_blank">GitHub ↗</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Team Venkatraman Ramakrishna &nbsp;·&nbsp; Bio-Inspired Robotics &nbsp;·&nbsp; 2025</p>
+    <h1 class="hero-title">MILLI<span class="red">FLEX</span></h1>
+
+    <!-- Animated robot SVG -->
+    <svg class="robot-hero" viewBox="0 0 500 90" xmlns="http://www.w3.org/2000/svg" aria-label="MilliFlex track drive robot illustration">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0B0B0B" stop-opacity=".08"/>
+          <stop offset="30%" stop-color="#0B0B0B" stop-opacity=".9"/>
+          <stop offset="70%" stop-color="#0B0B0B" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#0B0B0B" stop-opacity=".08"/>
+        </linearGradient>
+      </defs>
+      <!-- Rails -->
+      <rect x="10" y="36" width="480" height="5" rx="2.5" fill="url(#rg)"/>
+      <rect x="10" y="49" width="480" height="5" rx="2.5" fill="url(#rg)"/>
+      <!-- Treads -->
+      <g>
+        <rect class="seg-anim" x="18"  y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="77"  y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="136" y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="195" y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="254" y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="313" y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="372" y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+        <rect class="seg-anim" x="431" y="37" width="12" height="17" rx="2" fill="#0B0B0B" opacity=".7"/>
+      </g>
+      <!-- Legs -->
+      <g class="leg-anim" style="transform-origin:55px 44px">
+        <line x1="55" y1="37" x2="42" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="55" y1="54" x2="42" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="42" cy="16" r="3" fill="#D63A2A"/><circle cx="42" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <g class="leg-anim alt" style="transform-origin:114px 44px">
+        <line x1="114" y1="37" x2="127" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="114" y1="54" x2="127" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="127" cy="16" r="3" fill="#D63A2A"/><circle cx="127" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <g class="leg-anim" style="transform-origin:173px 44px">
+        <line x1="173" y1="37" x2="160" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="173" y1="54" x2="160" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="160" cy="16" r="3" fill="#D63A2A"/><circle cx="160" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <g class="leg-anim alt" style="transform-origin:232px 44px">
+        <line x1="232" y1="37" x2="245" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="232" y1="54" x2="245" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="245" cy="16" r="3" fill="#D63A2A"/><circle cx="245" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <g class="leg-anim" style="transform-origin:291px 44px">
+        <line x1="291" y1="37" x2="278" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="291" y1="54" x2="278" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="278" cy="16" r="3" fill="#D63A2A"/><circle cx="278" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <g class="leg-anim alt" style="transform-origin:350px 44px">
+        <line x1="350" y1="37" x2="363" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="350" y1="54" x2="363" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="363" cy="16" r="3" fill="#D63A2A"/><circle cx="363" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <g class="leg-anim" style="transform-origin:409px 44px">
+        <line x1="409" y1="37" x2="396" y2="16" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <line x1="409" y1="54" x2="396" y2="75" stroke="#D63A2A" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="396" cy="16" r="3" fill="#D63A2A"/><circle cx="396" cy="75" r="3" fill="#D63A2A"/>
+      </g>
+      <!-- ESP32 chip -->
+      <rect x="218" y="32" width="64" height="26" rx="3" fill="white" stroke="#0B0B0B" stroke-width="1.5"/>
+      <text x="250" y="48" text-anchor="middle" font-family="'Inter',sans-serif" font-size="8" font-weight="600" fill="#0B0B0B" letter-spacing="1">ESP32</text>
+    </svg>
+
+    <div class="hero-meta">
+      <p class="hero-desc">A millipede-inspired track drive robot built to navigate disaster zones, rubble, and hazardous terrain — where wheels fail and humans can't safely go.</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="n">35<span style="font-size:1.4rem">m</span></div>
+          <div class="l">Battery runtime</div>
+        </div>
+        <div class="hero-stat">
+          <div class="n">3</div>
+          <div class="l">Test iterations</div>
+        </div>
+        <div class="hero-stat">
+          <div class="n">5</div>
+          <div class="l">Team members</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" aria-hidden="true">
+    <div class="ticker-track">
+      <span>MILLIFLEX</span><div class="dot"></div>
+      <span>BIO-INSPIRED ROBOTICS</span><div class="dot"></div>
+      <span>TRACK DRIVE</span><div class="dot"></div>
+      <span>ESP32</span><div class="dot"></div>
+      <span>SEARCH &amp; RESCUE</span><div class="dot"></div>
+      <span>STAIR CLIMBING</span><div class="dot"></div>
+      <span>IMU SENSOR</span><div class="dot"></div>
+      <span>TOF SENSOR</span><div class="dot"></div>
+      <span>TEAM VENKATRAMAN RAMAKRISHNA</span><div class="dot"></div>
+    </div>
+    <div class="ticker-track">
+      <span>MILLIFLEX</span><div class="dot"></div>
+      <span>BIO-INSPIRED ROBOTICS</span><div class="dot"></div>
+      <span>TRACK DRIVE</span><div class="dot"></div>
+      <span>ESP32</span><div class="dot"></div>
+      <span>SEARCH &amp; RESCUE</span><div class="dot"></div>
+      <span>STAIR CLIMBING</span><div class="dot"></div>
+      <span>IMU SENSOR</span><div class="dot"></div>
+      <span>TOF SENSOR</span><div class="dot"></div>
+      <span>TEAM VENKATRAMAN RAMAKRISHNA</span><div class="dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="s" id="problem">
+  <div class="r">
+    <p class="s-label">01 — The Problem</p>
+    <h2 class="s-title">Where humans<br>can't go,<br><em>robots must.</em></h2>
+    <p class="s-body">Collapsed structures, uneven rubble, and narrow passages stop conventional wheeled robots cold. Rescue teams need tools that move like living things — stable, adaptive, unstoppable.</p>
+  </div>
+  <div class="problems r">
+    <div class="prob">
+      <div class="prob-num">01</div>
+      <h3>Collapsed Structures</h3>
+      <p>Debris-filled interiors with unstable floors and narrow passages block standard wheeled bots entirely.</p>
+    </div>
+    <div class="prob">
+      <div class="prob-num">02</div>
+      <h3>Human Risk</h3>
+      <p>Rescue personnel face life-threatening exposure when entering disaster zones for initial assessment.</p>
+    </div>
+    <div class="prob">
+      <div class="prob-num">03</div>
+      <h3>Wheel Failure</h3>
+      <p>Wheeled robots lose traction and tip on uneven terrain, loose rubble, steep inclines, and stairs.</p>
+    </div>
+    <div class="prob">
+      <div class="prob-num">04</div>
+      <h3>Inspection Gaps</h3>
+      <p>Industrial and infrastructure environments need cost-effective robotic platforms for hazardous inspection.</p>
+    </div>
+    <div class="prob">
+      <div class="prob-num">05</div>
+      <h3>Slow Response</h3>
+      <p>Delays in accessing disaster zones reduce survival rates. Every minute of mobility failure costs lives.</p>
+    </div>
+    <div class="prob">
+      <div class="prob-num">06</div>
+      <h3>Cost Barrier</h3>
+      <p>Existing field robots are expensive and specialized. Scalable, open platforms are urgently needed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SPLIT — Inspiration -->
+<div class="split r">
+  <div class="split-cell">
+    <p class="s-label">02 — Bio Inspiration</p>
+    <h2 class="s-title" style="font-size:clamp(2rem,4vw,3.5rem)">Inspired by<br>the millipede.</h2>
+    <p class="s-body" style="margin-top:1rem;">A millipede distributes weight across dozens of legs, navigating any surface with effortless stability. We took that principle and built it into a tracked robotic platform — multiple contact points, low center of gravity, and adaptive traction.</p>
+  </div>
+  <div class="split-cell" style="background:var(--offwhite);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1rem;">
+    <p style="font-family:'Bebas Neue',sans-serif;font-size:5rem;line-height:1;color:var(--border);">42+</p>
+    <p style="font-size:.78rem;text-transform:uppercase;letter-spacing:.15em;color:var(--mid);">Leg pairs in a real millipede</p>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <p style="font-family:'Bebas Neue',sans-serif;font-size:5rem;line-height:1;color:var(--black);">8</p>
+    <p style="font-size:.78rem;text-transform:uppercase;letter-spacing:.15em;color:var(--mid);">Drive contact points on MilliFlex</p>
+  </div>
+</div>
+
+<!-- SYSTEM -->
+<section class="s" id="system">
+  <div class="r">
+    <p class="s-label">03 — System Architecture</p>
+    <h2 class="s-title">Sense. Process.<br><em>Move.</em></h2>
+    <p class="s-body">Every component has a single mission. Sensors feed the ESP32, which drives the motors — a tight loop from environment to action.</p>
+  </div>
+
+  <div class="arch r">
+    <div class="arch-node">
+      <div class="tag">Sense</div>
+      <div class="name">IMU Sensor</div>
+    </div>
+    <div class="arch-arrow-cell">›</div>
+    <div class="arch-node">
+      <div class="tag">Sense</div>
+      <div class="name">ToF Sensor</div>
+    </div>
+    <div class="arch-arrow-cell">›</div>
+    <div class="arch-node" style="background:#0B0B0B;">
+      <div class="tag" style="color:var(--red);">Control</div>
+      <div class="name" style="color:white;">ESP32</div>
+    </div>
+    <div class="arch-arrow-cell">›</div>
+    <div class="arch-node">
+      <div class="tag">Drive</div>
+      <div class="name">MDD10A Driver</div>
+    </div>
+    <div class="arch-arrow-cell">›</div>
+    <div class="arch-node">
+      <div class="tag">Move</div>
+      <div class="name">DC Motors + Tracks</div>
+    </div>
+  </div>
+
+  <div style="margin-top:4rem;" class="r">
+    <p class="s-label">Hardware Stack</p>
+    <h2 class="s-title" style="font-size:clamp(2rem,4vw,3rem);">Every part,<br>chosen deliberately.</h2>
+  </div>
+  <div class="comp-grid r">
+    <div class="comp"><div class="dot"></div>ESP32 Microcontroller</div>
+    <div class="comp"><div class="dot"></div>MDD10A Motor Driver</div>
+    <div class="comp"><div class="dot"></div>DC Geared Motors</div>
+    <div class="comp"><div class="dot"></div>Rechargeable Battery Pack</div>
+    <div class="comp"><div class="dot"></div>IMU Orientation Sensor</div>
+    <div class="comp"><div class="dot"></div>ToF Distance Sensor</div>
+    <div class="comp"><div class="dot"></div>Track Drive Mechanism</div>
+    <div class="comp"><div class="dot"></div>Power Distribution System</div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="s" id="results">
+  <div class="r">
+    <p class="s-label">04 — Testing & Results</p>
+    <h2 class="s-title">Three tries.<br>One <em>winner.</em></h2>
+    <p class="s-body">Systematic testing exposed exact failure points. Each iteration fixed them. By the third run, every benchmark passed.</p>
+  </div>
+
+  <div class="r" style="overflow-x:auto;">
+    <table class="test-table">
+      <thead>
+        <tr>
+          <th>Test</th>
+          <th>Try 1</th>
+          <th>Try 2</th>
+          <th>Try 3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500;">Terrain Navigation</td>
+          <td><span class="pill f">Failed</span></td>
+          <td><span class="pill p">Partial</span></td>
+          <td><span class="pill s">✓ Success</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;">Stair Climbing</td>
+          <td><span class="pill f">Failed</span></td>
+          <td><span class="pill p">2 steps</span></td>
+          <td><span class="pill s">✓ Success</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;">Obstacle Navigation</td>
+          <td><span class="pill f">Stuck</span></td>
+          <td><span class="pill p">Small only</span></td>
+          <td><span class="pill s">✓ Success</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;">IMU Accuracy</td>
+          <td><span class="pill f">Inconsistent</span></td>
+          <td><span class="pill p">Improved</span></td>
+          <td><span class="pill s">✓ Accurate</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;">ToF Detection</td>
+          <td><span class="pill f">Errors</span></td>
+          <td><span class="pill p">Minor errors</span></td>
+          <td><span class="pill s">✓ Accurate</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;">Battery Runtime</td>
+          <td style="color:var(--mid);">20 min</td>
+          <td style="color:var(--mid);">28 min</td>
+          <td style="font-weight:700;">35 min</td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;">Overall Stability</td>
+          <td><span class="pill f">Wobbling</span></td>
+          <td><span class="pill p">Improved</span></td>
+          <td><span class="pill s">✓ Stable</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SWOT -->
+  <div style="margin-top:5rem;" class="r">
+    <p class="s-label">SWOT Analysis</p>
+    <h2 class="s-title" style="font-size:clamp(2rem,4vw,3rem);">Honest about<br>where we stand.</h2>
+  </div>
+  <div class="swot r">
+    <div class="sw-cell sw-s">
+      <h3>Strengths</h3>
+      <ul>
+        <li>High stability on uneven terrain</li>
+        <li>Effective stair-climbing capability</li>
+        <li>Bio-inspired modular architecture</li>
+        <li>Cost-effective and upgradeable</li>
+      </ul>
+    </div>
+    <div class="sw-cell sw-w">
+      <h3>Weaknesses</h3>
+      <ul>
+        <li>Limited battery life</li>
+        <li>Slower than wheeled bots on smooth surfaces</li>
+        <li>Prototype needs further optimization</li>
+      </ul>
+    </div>
+    <div class="sw-cell sw-o">
+      <h3>Opportunities</h3>
+      <ul>
+        <li>Search and rescue applications</li>
+        <li>Industrial inspection markets</li>
+        <li>AI and autonomous navigation upgrades</li>
+        <li>Growing demand for field robotics</li>
+      </ul>
+    </div>
+    <div class="sw-cell sw-t">
+      <h3>Threats</h3>
+      <ul>
+        <li>Advanced commercial competition</li>
+        <li>Harsh conditions degrading performance</li>
+        <li>Rapid tech advancement pace</li>
+        <li>Component failures during missions</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="s" id="team">
+  <div class="r">
+    <p class="s-label">05 — The Team</p>
+    <h2 class="s-title">Team Venkatraman<br><em>Ramakrishna.</em></h2>
+    <p class="s-body">Five engineers — two programming leads, two CAD designers, and an arena specialist — who built MilliFlex from sketch to working prototype.</p>
+  </div>
+  <div class="team-grid r">
+    <div class="member">
+      <div class="av">V</div>
+      <div class="role">Programming Lead</div>
+      <h3>Varun</h3>
+      <p>ESP32, sensor integration, motor control, software architecture.</p>
+    </div>
+    <div class="member">
+      <div class="av">D</div>
+      <div class="role">Programming & Testing</div>
+      <h3>Dev</h3>
+      <p>Debugging, testing, and control system optimization.</p>
+    </div>
+    <div class="member">
+      <div class="av">A</div>
+      <div class="role">CAD Lead</div>
+      <h3>Anamika</h3>
+      <p>Chassis design, track-drive system, and full 3D CAD modeling.</p>
+    </div>
+    <div class="member">
+      <div class="av">K</div>
+      <div class="role">CAD Engineer</div>
+      <h3>Kunal</h3>
+      <p>Component placement, design improvements, and assembly planning.</p>
+    </div>
+    <div class="member">
+      <div class="av">Av</div>
+      <div class="role">Arena Lead</div>
+      <h3>Aarav</h3>
+      <p>Testing arena construction and obstacle evaluation.</p>
+    </div>
+  </div>
+
+  <div class="mentor-box r">
+    <span class="tag">Mentor</span>
+    <p><strong>Anant Sir</strong> — We extend our sincere gratitude for invaluable guidance across robotics concepts, project planning, design strategy, and problem-solving throughout the development of MilliFlex. His expertise shaped our engineering approach and helped us make informed decisions at every stage.</p>
+  </div>
+</section>
+
+<!-- FUTURE -->
+<section class="s" id="future">
+  <div class="r">
+    <p class="s-label">06 — Future Scope</p>
+    <h2 class="s-title">MilliFlex 2.0<br>is already<br><em>being planned.</em></h2>
+    <p class="s-body">The current prototype is a foundation. Planned upgrades target full autonomy, extended range, live video, and swarm capability.</p>
+  </div>
+  <div class="future-grid r">
+    <div class="f-item">
+      <div class="f-num">01</div>
+      <h4>AI-Based Navigation</h4>
+      <p>Autonomous path planning and decision-making using onboard machine learning models.</p>
+    </div>
+    <div class="f-item">
+      <div class="f-num">02</div>
+      <h4>Real-Time Mapping</h4>
+      <p>SLAM-based environment mapping for autonomous exploration and rescue coordination.</p>
+    </div>
+    <div class="f-item">
+      <div class="f-num">03</div>
+      <h4>Camera Module</h4>
+      <p>Live video feed for remote situational awareness and visual inspection.</p>
+    </div>
+    <div class="f-item">
+      <div class="f-num">04</div>
+      <h4>Robotic Arm</h4>
+      <p>Object handling and physical rescue tasks via an integrated manipulator arm.</p>
+    </div>
+    <div class="f-item">
+      <div class="f-num">05</div>
+      <h4>Extended Battery</h4>
+      <p>Improved power systems targeting 2+ hour operational endurance per charge.</p>
+    </div>
+    <div class="f-item">
+      <div class="f-num">06</div>
+      <h4>Swarm Robotics</h4>
+      <p>Multi-robot collaboration for coordinated search-and-rescue across large areas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BIG MARQUEE -->
+<div class="marquee-big">
+  <div class="marquee-big-inner" aria-hidden="true">
+    <span>BUILD.</span>
+    <span class="hi">ADAPT.</span>
+    <span>NAVIGATE.</span>
+    <span>RESCUE.</span>
+    <span>BUILD.</span>
+    <span>ADAPT.</span>
+    <span>NAVIGATE.</span>
+    <span class="hi">RESCUE.</span>
+    <span>BUILD.</span>
+    <span>ADAPT.</span>
+    <span>NAVIGATE.</span>
+    <span>RESCUE.</span>
+    <span>BUILD.</span>
+    <span>ADAPT.</span>
+    <span>NAVIGATE.</span>
+    <span class="hi">RESCUE.</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">Milli<em>Flex</em></div>
+  <div class="f-links">
+    <a href="mailto:varunkumarvermarajput@gmail.com">varunkumarvermarajput@gmail.com</a>
+    <a href="https://github.com/BloodyPotato" target="_blank" rel="noopener">github.com/BloodyPotato</a>
+    <a href="tel:+918796788828">+91 87967 88828</a>
+  </div>
+  <p class="f-copy">© 2025 Team Venkatraman Ramakrishna &nbsp;·&nbsp; Bio-Inspired Robotics &nbsp;·&nbsp; All rights reserved.</p>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('on'); obs.unobserve(e.target); }
+    });
+  },{threshold:0.08});
+  document.querySelectorAll('.r').forEach((el,i) => {
+    el.style.transitionDelay = (i % 4) * 0.07 + 's';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
